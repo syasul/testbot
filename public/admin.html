@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BTS Ticket War Admin</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 24px; background: #f7f8fb; }
+    h1 { margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid #e0e3e8; }
+    th { text-align: left; background: #1f2937; color: white; }
+    button { padding: 8px 12px; margin-right: 6px; cursor: pointer; }
+    .status-waiting { color: #d97706; }
+    .status-processing { color: #2563eb; }
+    .status-pending { color: #16a34a; }
+    .status-error { color: #dc2626; }
+  </style>
+</head>
+<body>
+  <h1>🎫 BTS Ticket War — Admin Dashboard</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>Paket</th>
+        <th>Status</th>
+        <th>Link</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="customerTable"></tbody>
+  </table>
+  <script src="/admin.js"></script>
+</body>
+</html>

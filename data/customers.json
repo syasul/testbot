@@ -1,0 +1,31 @@
+[
+  {
+    "id": "sindy-rafa",
+    "nama": "Sindy Rafa Kamilah",
+    "email": "Sindyrafa12@gmail.com",
+    "hp": "081395951184",
+    "nik": "3275045210000013",
+    "tanggalLahir": "12 Oktober 2000",
+    "kelamin": "Perempuan",
+    "membership": "BA868331898",
+    "paket": "VIP Package A",
+    "day": "Day 2",
+    "jumlahTiket": 4,
+    "pembayaran": "BCA Virtual Account"
+  },
+  {
+    "id": "neni-suparni",
+    "nama": "Neni Suparni",
+    "email": "nenisuparni820@gmail.com",
+    "hp": "0817816270",
+    "nik": "",
+    "tanggalLahir": "",
+    "kelamin": "Perempuan",
+    "membership": "BA698503952",
+    "paket": "VIP",
+    "day": "Day 2",
+    "jumlahTiket": 2,
+    "pembayaran": "Default",
+    "password": "Neni392015@"
+  }
+]
