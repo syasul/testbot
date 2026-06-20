@@ -8,8 +8,8 @@
     "tanggalLahir": "12 Oktober 2000",
     "kelamin": "Perempuan",
     "membership": "BA868331898",
-    "paket": "VIP Package A",
-    "day": "Day 2",
+    "paket": "VIP PACKAGE A - MEMBERSHIP PRESALE",
+    "day": "Day 3",
     "jumlahTiket": 4,
     "pembayaran": "BCA Virtual Account"
   },
@@ -21,11 +21,25 @@
     "nik": "",
     "tanggalLahir": "",
     "kelamin": "Perempuan",
-    "membership": "BA698503952",
-    "paket": "VIP",
-    "day": "Day 2",
+    "membership": "BA586620205",
+    "paket": "VIP PACKAGE C - MEMBERSHIP PRESALE",
+    "day": "Day 3",
     "jumlahTiket": 2,
     "pembayaran": "Default",
     "password": "Neni392015@"
+  },
+  {
+    "id": "hanifah",
+    "nama": "Hanifah",
+    "email": "thoriq2029@gmail.com",
+    "hp": "+62 813-8284-9861",
+    "nik": "3275045210000099",
+    "tanggalLahir": "1 Januari 2000",
+    "kelamin": "Perempuan",
+    "membership": "BA586620205",
+    "paket": "VIP PACKAGE C - MEMBERSHIP PRESALE",
+    "day": "Day 3",
+    "jumlahTiket": 2,
+    "pembayaran": "Mandiri Virtual Account"
   }
 ]

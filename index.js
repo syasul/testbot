@@ -6,6 +6,7 @@ const { startBotForCustomer, stopBotForCustomer, getRunningBots } = require('./b
 const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/extension-test', express.static(path.join(__dirname, '../extension-test')));
 
 const DATA_DIR = path.join(__dirname, 'data');
 const CUSTOMERS_FILE = path.join(DATA_DIR, 'customers.json');

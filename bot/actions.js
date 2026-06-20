@@ -1,6 +1,6 @@
 const path = require('path');
 
-const EVENT_URL = 'https://www.tiket.com/en-id/to-do/bts-jakarta-day2';
+const EVENT_URL = 'https://queue.tiket.com/?c=tiket&e=btsgosday333&ver=javascript-4.4.4&cver=405&man=%5BProduction%5D%20Waiting%20Room%20%281%29&t=https%3A%2F%2Fwww.tiket.com%2Fid-id%2Fto-do%2Fbts-jakarta-3rdshowday%3Futm_logic%3D0F140273D7D3AB3F4857FBBEC47FDC5A%26utm_section%3DpageModule%253B6a2645dbf8124c456408e7be&kupver=cloudflare-4.4.3';
 
 function waitForSelector(page, selector, options = {}) {
   return page.waitForSelector(selector, { timeout: 30000, ...options });
@@ -31,7 +31,7 @@ async function login(page, customer) {
     await submitButton.click({ delay: 100 });
   }
 
-  await page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 30000 }).catch(() => {});
+  await page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 30000 }).catch(() => { });
 }
 
 async function runTicketFlow(page, customer, updateOrder) {
@@ -56,7 +56,7 @@ async function waitForBuyButton(page, customer, updateOrder) {
     }
     if (button && button.length) break;
     await page.waitForTimeout(3000);
-    await page.reload({ waitUntil: 'networkidle2' }).catch(() => {});
+    await page.reload({ waitUntil: 'networkidle2' }).catch(() => { });
   }
 
   if (!button || !button.length) {

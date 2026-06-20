@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Ticket War - BTS Jakarta</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-color: #6366f1;
+      --success-color: #10b981;
+      --warning-color: #f59e0b;
+      --danger-color: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      max-width: 800px;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(to right, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 2rem;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    @media (max-width: 968px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .ticket-card {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .event-info {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 1.5rem;
+    }
+
+    .event-banner {
+      width: 100px;
+      height: 100px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: white;
+      box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+    }
+
+    .event-details h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .event-details p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .countdown-section {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px dashed rgba(99, 102, 241, 0.3);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .countdown-timer {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--warning-color);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 0.25rem;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: var(--accent-color);
+      color: white;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #4f46e5;
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:disabled {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Simulation flow steps styling */
+    .step-container {
+      display: none;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 1.5rem;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .step-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .package-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .package-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .package-card:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--accent-color);
+    }
+
+    .package-card.selected {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: var(--accent-color);
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+    }
+
+    .qty-selector {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .qty-selector input {
+      width: 60px;
+      padding: 0.5rem;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.2);
+      color: white;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .form-group input {
+      padding: 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.2);
+      color: white;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: var(--accent-color);
+    }
+
+    .verify-box {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .verify-box input {
+      flex: 1;
+    }
+
+    .btn-verify {
+      padding: 0 1.5rem;
+      background: var(--accent-color);
+      border: none;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .payment-method {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 0.8rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .payment-method.selected {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--success-color);
+    }
+
+    /* Logs dashboard */
+    .log-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-height: 600px;
+    }
+
+    .log-header {
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .log-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #c084fc;
+    }
+
+    .clear-log-btn {
+      background: transparent;
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .clear-log-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+    }
+
+    .log-container {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      padding-right: 0.5rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+
+    .log-item {
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.15);
+      border-left: 3px solid var(--text-secondary);
+      line-height: 1.4;
+      animation: slideIn 0.2s ease forwards;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(10px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .log-item.info {
+      border-left-color: var(--accent-color);
+    }
+
+    .log-item.success {
+      border-left-color: var(--success-color);
+      background: rgba(16, 185, 129, 0.05);
+    }
+
+    .log-item.warning {
+      border-left-color: var(--warning-color);
+    }
+
+    .log-item.click {
+      border-left-color: #e879f9;
+      background: rgba(232, 121, 249, 0.05);
+    }
+
+    .log-time {
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+
+    .login-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--success-color);
+      position: absolute;
+      top: 1rem;
+      right: 2rem;
+    }
+
+    .login-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success-color);
+      box-shadow: 0 0 8px var(--success-color);
+    }
+
+    /* Modal dialog style */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: #1e1b4b;
+      border: 1px solid var(--accent-color);
+      border-radius: 24px;
+      padding: 2.5rem;
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(99, 102, 241, 0.3);
+      animation: modalScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes modalScale {
+      from {
+        transform: scale(0.9);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .modal-icon {
+      font-size: 4rem;
+      color: var(--success-color);
+      margin-bottom: 1rem;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.1);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .modal-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .modal-body {
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Simulasi Ticket War - BTS Jakarta</h1>
+    <p>Gunakan halaman ini bersama ekstensi <strong>BTS Jakarta Ticket War - Simulation</strong> untuk menguji alur
+      otomatisasi.</p>
+  </header>
+
+  <div class="login-indicator">
+    <div class="login-dot"></div>
+    <span>Logged In (Mock)</span>
+  </div>
+
+  <div style="max-width: 1200px; margin: 0 auto 1.5rem auto; display: flex; justify-content: flex-end; padding: 0 2rem;">
+    <button id="run-bot-simulation-btn" class="btn" style="background: linear-gradient(135deg, #c084fc 0%, #818cf8 100%); border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 4px 15px rgba(129, 140, 248, 0.3);">
+      Simulasi Extension Bot
+    </button>
+  </div>
+
+  <div class="container">
+    <!-- TICKET WAR PANEL -->
+    <main class="card ticket-card">
+      <div class="event-info">
+        <div class="event-banner">BTS</div>
+        <div class="event-details">
+          <h2>BTS Jakarta Concert 2026 - Day 2</h2>
+          <p>📅 Sabtu, 15 Agustus 2026 | 📍 Stadion Utama Gelora Bung Karno</p>
+        </div>
+      </div>
+
+      <!-- TIMER COUNTDOWN -->
+      <div class="countdown-section" id="countdown-sec">
+        <div class="countdown-timer" id="timer-text">00:05</div>
+        <p style="font-size: 0.9rem; color: var(--text-secondary);">Membuka penjualan tiket otomatis dalam beberapa
+          detik...</p>
+      </div>
+
+      <!-- MAIN TRIGGER BUTTON -->
+      <button class="btn btn-primary" id="buy-btn" disabled>
+        Beli Tiket (Mulai dalam 5 detik)
+      </button>
+
+      <!-- STEP 1: PACKAGE SELECT & QTY -->
+      <div class="step-container" id="step-pkg">
+        <div class="step-title">
+          <span>1. Pilih Kategori & Jumlah</span>
+        </div>
+        <div class="package-grid">
+          <div class="package-card" id="pkg-vip-a">
+            <div>
+              <strong style="font-size: 1.1rem; display: block;">VIP PACKAGE A - MEMBERSHIP PRESALE</strong>
+              <span style="font-size: 0.9rem; color: var(--text-secondary);">Tiket Membership Presale - Khusus Member Weverse</span>
+            </div>
+            <strong style="color: #c084fc; font-size: 1.1rem;">Rp 5.075.000</strong>
+          </div>
+          <div class="package-card" id="pkg-vip-b">
+            <div>
+              <strong style="font-size: 1.1rem; display: block;">VIP PACKAGE B - MEMBERSHIP PRESALE</strong>
+              <span style="font-size: 0.9rem; color: var(--text-secondary);">Tiket Membership Presale - Khusus Member Weverse</span>
+            </div>
+            <strong style="color: #c084fc; font-size: 1.1rem;">Rp 5.075.000</strong>
+          </div>
+          <div class="package-card" id="pkg-vip-c">
+            <div>
+              <strong style="font-size: 1.1rem; display: block;">VIP PACKAGE C - MEMBERSHIP PRESALE</strong>
+              <span style="font-size: 0.9rem; color: var(--text-secondary);">Tiket Membership Presale - Khusus Member Weverse</span>
+            </div>
+            <strong style="color: #c084fc; font-size: 1.1rem;">Rp 5.075.000</strong>
+          </div>
+          <div class="package-card" id="pkg-vip-d">
+            <div>
+              <strong style="font-size: 1.1rem; display: block;">VIP PACKAGE D - MEMBERSHIP PRESALE</strong>
+              <span style="font-size: 0.9rem; color: var(--text-secondary);">Tiket Membership Presale - Khusus Member Weverse</span>
+            </div>
+            <strong style="color: #c084fc; font-size: 1.1rem;">Rp 5.075.000</strong>
+          </div>
+          <div class="package-card" id="pkg-plat-a">
+            <div>
+              <strong style="font-size: 1.1rem; display: block;">PLATINUM FLOOR A - MEMBERSHIP PRESALE</strong>
+              <span style="font-size: 0.9rem; color: var(--text-secondary);">Tiket Membership Presale - Khusus Member Weverse</span>
+            </div>
+            <strong style="color: #c084fc; font-size: 1.1rem;">Rp 4.140.000</strong>
+          </div>
+          <div class="package-card" id="pkg-plat-b">
+            <div>
+              <strong style="font-size: 1.1rem; display: block;">PLATINUM FLOOR B - MEMBERSHIP PRESALE</strong>
+              <span style="font-size: 0.9rem; color: var(--text-secondary);">Tiket Membership Presale - Khusus Member Weverse</span>
+            </div>
+            <strong style="color: #c084fc; font-size: 1.1rem;">Rp 4.140.000</strong>
+          </div>
+          <div class="package-card" id="pkg-plat-c">
+            <div>
+              <strong style="font-size: 1.1rem; display: block;">PLATINUM FLOOR C - MEMBERSHIP PRESALE</strong>
+              <span style="font-size: 0.9rem; color: var(--text-secondary);">Tiket Membership Presale - Khusus Member Weverse</span>
+            </div>
+            <strong style="color: #c084fc; font-size: 1.1rem;">Rp 4.140.000</strong>
+          </div>
+          <div class="package-card" id="pkg-plat-d">
+            <div>
+              <strong style="font-size: 1.1rem; display: block;">PLATINUM FLOOR D - MEMBERSHIP PRESALE</strong>
+              <span style="font-size: 0.9rem; color: var(--text-secondary);">Tiket Membership Presale - Khusus Member Weverse</span>
+            </div>
+            <strong style="color: #c084fc; font-size: 1.1rem;">Rp 4.140.000</strong>
+          </div>
+          <div class="package-card" id="pkg-plat-tribune">
+            <div>
+              <strong style="font-size: 1.1rem; display: block;">PLATINUM TRIBUNE - MEMBERSHIP PRESALE</strong>
+              <span style="font-size: 0.9rem; color: var(--text-secondary);">Tiket Membership Presale - Khusus Member Weverse</span>
+            </div>
+            <strong style="color: #c084fc; font-size: 1.1rem;">Rp 4.140.000</strong>
+          </div>
+          <div class="package-card" id="pkg-cat1">
+            <div>
+              <strong style="font-size: 1.1rem; display: block;">CAT 1 - GENERAL SALE</strong>
+              <span style="font-size: 0.9rem; color: var(--text-secondary);">Tiket General Sale - Tidak bisa refund</span>
+            </div>
+            <strong style="color: #c084fc; font-size: 1.1rem;">Rp 3.205.000</strong>
+          </div>
+          <div class="package-card" id="pkg-cat2">
+            <div>
+              <strong style="font-size: 1.1rem; display: block;">CAT 2 - GENERAL SALE</strong>
+              <span style="font-size: 0.9rem; color: var(--text-secondary);">Tiket General Sale - Tidak bisa refund</span>
+            </div>
+            <strong style="color: #c084fc; font-size: 1.1rem;">Rp 2.655.000</strong>
+          </div>
+          <div class="package-card" id="pkg-cat3">
+            <div>
+              <strong style="font-size: 1.1rem; display: block;">CAT 3 - GENERAL SALE</strong>
+              <span style="font-size: 0.9rem; color: var(--text-secondary);">Tiket General Sale - Tidak bisa refund</span>
+            </div>
+            <strong style="color: #c084fc; font-size: 1.1rem;">Rp 2.105.000</strong>
+          </div>
+        </div>
+        <div class="qty-selector">
+          <label for="quantity">Jumlah Tiket:</label>
+          <input type="number" id="quantity" value="1" min="1" max="4">
+        </div>
+      </div>
+
+      <!-- STEP 1.5: MEMBERSHIP VERIFICATION (SIMULATED) -->
+      <div class="step-container" id="step-membership">
+        <div class="step-title">
+          <span>1.5. Verifikasi Membership</span>
+        </div>
+        <div class="form-group verify-box">
+          <input type="text" id="code" placeholder="Masukkan kode membership Weverse">
+          <button class="btn-verify" id="btn-verify">Verifikasi</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: ORDER FORM -->
+      <div class="step-container" id="step-details">
+        <div class="step-title">
+          <span>2. Data Pemesan</span>
+        </div>
+        <div class="form-group">
+          <label for="nama">Nama Lengkap (Sesuai KTP):</label>
+          <input type="text" id="nama" placeholder="Masukkan nama lengkap">
+        </div>
+        <div class="form-group">
+          <label for="email">Alamat Email:</label>
+          <input type="email" id="email" placeholder="Masukkan email aktif">
+        </div>
+        <div class="form-group">
+          <label for="hp">Nomor Handphone:</label>
+          <input type="text" id="hp" placeholder="Contoh: 08123456789">
+        </div>
+      </div>
+
+      <!-- STEP 3: PAYMENT SELECTION & PROCEED -->
+      <div class="step-container" id="step-payment">
+        <div class="step-title">
+          <span>3. Pembayaran</span>
+        </div>
+        <div class="payment-grid">
+          <div class="payment-method" id="pay-gopay">GoPay</div>
+          <div class="payment-method" id="pay-bca">BCA Virtual Account</div>
+        </div>
+        <button class="btn btn-primary proceed-btn" id="btn-proceed">
+          Bayar Sekarang
+        </button>
+      </div>
+
+    </main>
+
+    <!-- REAL-TIME LOGS DASHBOARD -->
+    <aside class="card log-card">
+      <div class="log-header">
+        <span class="log-title">Live Automation Monitor</span>
+        <button class="clear-log-btn" id="clear-log">Reset Log</button>
+      </div>
+      <div class="log-container" id="log-container">
+        <div class="log-item info">
+          <span class="log-time">[00:00:00]</span> Halaman simulasi dimuat. Menunggu bot diaktifkan dari ekstensi...
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div class="modal" id="success-modal">
+    <div class="modal-content">
+      <div class="modal-icon">🎉</div>
+      <h3 class="modal-title">Berhasil di Klik!</h3>
+      <div class="modal-body">
+        Bot berhasil menyelesaikan seluruh alur otomatisasi pembelian tiket:
+        <br><strong style="color: var(--success-color)">Simulasi Selesai dengan Sukses!</strong>
+      </div>
+      <button class="btn btn-primary" onclick="window.location.reload()" style="background: var(--success-color);">
+        Ulangi Simulasi
+      </button>
+    </div>
+   <script>
+    // Elements
+    const buyBtn = document.getElementById('buy-btn');
+    const timerText = document.getElementById('timer-text');
+    const countdownSec = document.getElementById('countdown-sec');
+    const stepPkg = document.getElementById('step-pkg');
+    const qtyInput = document.getElementById('quantity');
+    const stepDetails = document.getElementById('step-details');
+    const namaInput = document.getElementById('nama');
+    const emailInput = document.getElementById('email');
+    const hpInput = document.getElementById('hp');
+    const stepPayment = document.getElementById('step-payment');
+    const payBca = document.getElementById('pay-bca');
+    const payGopay = document.getElementById('pay-gopay');
+    const btnProceed = document.getElementById('btn-proceed');
+    const logContainer = document.getElementById('log-container');
+    const clearLogBtn = document.getElementById('clear-log');
+    const successModal = document.getElementById('success-modal');
+    const stepMembership = document.getElementById('step-membership');
+    const btnVerify = document.getElementById('btn-verify');
+    const codeInput = document.getElementById('code');
+
+    // Timer logic (10 seconds countdown)
+    let timeLeft = 10;
+    const interval = setInterval(() => {
+      timeLeft--;
+      if (timeLeft <= 0) {
+        clearInterval(interval);
+        timerText.textContent = "00:00";
+        countdownSec.style.display = 'none';
+
+        // Enable buy button
+        buyBtn.disabled = false;
+        buyBtn.textContent = "Beli Tiket";
+
+        addLog("🚨 [EVENT] Penjualan Tiket Dibuka! Tombol 'Beli Tiket' sekarang AKTIF dan siap diklik.", "warning");
+      } else {
+        timerText.textContent = `00:0${timeLeft}`;
+        buyBtn.textContent = `Beli Tiket (Mulai dalam ${timeLeft} detik)`;
+        addLog(`⏳ Menghitung mundur pembukaan tiket... sisa ${timeLeft} detik.`, "info");
+      }
+    }, 1000);
+
+    // Logging helper
+    function addLog(message, type = "info") {
+      const now = new Date();
+      const timeStr = now.toTimeString().split(' ')[0];
+      const logItem = document.createElement('div');
+      logItem.className = `log-item ${type}`;
+      logItem.innerHTML = `<span class="log-time">[${timeStr}]</span> ${message}`;
+      logContainer.appendChild(logItem);
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    // Event Listeners for logging interactions
+    buyBtn.addEventListener('click', (e) => {
+      addLog("🖱️ [CLICK] Tombol 'Beli Tiket' BERHASIL DI KLIK!", "click");
+      buyBtn.style.display = 'none';
+      stepPkg.style.display = 'block';
+      addLog("📂 Tampilan Kategori Tiket dan Jumlah dibuka.", "info");
+    });
+
+    // Handle package card clicks dynamically
+    const packageCards = document.querySelectorAll('.package-card');
+    packageCards.forEach(card => {
+      card.addEventListener('click', () => {
+        if (card.classList.contains('disabled')) {
+          addLog(`⚠️ [SIMULASI] Kategori '${card.querySelector('strong').innerText}' tidak tersedia (Sold Out / Disabled).`, "warning");
+          return;
+        }
+        // Deselect all others
+        packageCards.forEach(c => c.classList.remove('selected'));
+        // Select this one
+        card.classList.add('selected');
+
+        const pkgName = card.querySelector('strong').textContent.trim();
+        addLog(`🖱️ [CLICK] Kategori '${pkgName}' dipilih.`, "click");
+
+        const requiresMembership = pkgName.includes('MEMBERSHIP PRESALE');
+        if (requiresMembership) {
+          stepMembership.style.display = 'block';
+          stepDetails.style.display = 'none';
+          stepPayment.style.display = 'none';
+          addLog("📂 Kategori membutuhkan membership. Kolom verifikasi membership dibuka.", "info");
+        } else {
+          stepMembership.style.display = 'none';
+          // Auto advance to order details and payment for general sale
+          setTimeout(() => {
+            stepDetails.style.display = 'block';
+            stepPayment.style.display = 'block';
+            addLog("📂 Kategori General Sale dipilih. Formulir Data Pemesan dan Pilihan Pembayaran dibuka.", "info");
+          }, 500);
+        }
+      });
+    });
+
+    // Handle membership verification
+    btnVerify.addEventListener('click', () => {
+      const code = codeInput.value.trim();
+      addLog(`🖱️ [CLICK] Tombol 'Verifikasi' diklik dengan kode: "${code}"`, "click");
+      if (!code) {
+        addLog("⚠️ Kode membership kosong!", "warning");
+        return;
+      }
+      addLog(`✅ [VERIFY] Kode membership "${code}" berhasil diverifikasi!`, "success");
+
+      setTimeout(() => {
+        stepDetails.style.display = 'block';
+        stepPayment.style.display = 'block';
+        addLog("📂 Formulir Data Pemesan dan Pilihan Pembayaran dibuka.", "info");
+      }, 500);
+    });
+
+    // Dynamically add "Set Sold Out" toggle buttons to each package card
+    document.querySelectorAll('.package-card').forEach(card => {
+      const priceEl = Array.from(card.querySelectorAll('strong')).find(el => el.innerText.includes('Rp'));
+      if (priceEl) {
+        // Wrap the price and button in a container div
+        const container = document.createElement('div');
+        container.style.cssText = 'text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;';
+        
+        // Clone the price element and remove the original one
+        const newPriceEl = priceEl.cloneNode(true);
+        priceEl.remove();
+        
+        // Create the toggle button
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = 'toggle-status-btn';
+        toggleBtn.style.cssText = 'padding: 4px 8px; font-size: 0.75rem; font-weight: 600; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); color: var(--text-secondary); border-radius: 6px; cursor: pointer; transition: all 0.2s;';
+        toggleBtn.innerText = 'Set Sold Out';
+        
+        // Hover effects
+        toggleBtn.addEventListener('mouseenter', () => {
+          if (!card.classList.contains('disabled')) {
+            toggleBtn.style.background = 'rgba(239, 68, 68, 0.2)';
+            toggleBtn.style.color = 'var(--danger-color)';
+          } else {
+            toggleBtn.style.background = 'rgba(16, 185, 129, 0.2)';
+            toggleBtn.style.color = 'var(--success-color)';
+          }
+        });
+        toggleBtn.addEventListener('mouseleave', () => {
+          if (!card.classList.contains('disabled')) {
+            toggleBtn.style.background = 'rgba(255,255,255,0.08)';
+            toggleBtn.style.color = 'var(--text-secondary)';
+          } else {
+            toggleBtn.style.background = 'rgba(239, 68, 68, 0.15)';
+            toggleBtn.style.color = 'var(--danger-color)';
+          }
+        });
+
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleCardStatus(card, toggleBtn);
+        });
+
+        container.appendChild(newPriceEl);
+        container.appendChild(toggleBtn);
+        card.appendChild(container);
+      }
+    });
+
+    function toggleCardStatus(card, btn) {
+      const subtitle = card.querySelector('span');
+      const pkgName = card.querySelector('strong').innerText;
+      const isMembership = pkgName.includes('MEMBERSHIP PRESALE');
+      if (card.classList.contains('disabled')) {
+        card.classList.remove('disabled');
+        subtitle.innerText = isMembership 
+          ? 'Tiket Membership Presale - Khusus Member Weverse' 
+          : 'Tiket General Sale - Tidak bisa refund';
+        subtitle.style.color = 'var(--text-secondary)';
+        btn.innerText = 'Set Sold Out';
+        btn.style.background = 'rgba(255,255,255,0.08)';
+        btn.style.color = 'var(--text-secondary)';
+        addLog(`🔄 [SIMULASI] Kategori '${pkgName}' sekarang TERSEDIA kembali.`, "info");
+      } else {
+        card.classList.add('disabled');
+        subtitle.innerText = isMembership
+          ? 'Tiket Membership Presale - SOLD OUT'
+          : 'Tiket General Sale - SOLD OUT';
+        subtitle.style.color = 'var(--danger-color)';
+        btn.innerText = 'Set Available';
+        btn.style.background = 'rgba(239, 68, 68, 0.15)';
+        btn.style.color = 'var(--danger-color)';
+        addLog(`🛑 [SIMULASI] Kategori '${pkgName}' diset menjadi SOLD OUT.`, "warning");
+      }
+    }
+
+    qtyInput.addEventListener('input', (e) => {
+      addLog(`✍️ [INPUT] Jumlah tiket diubah menjadi: ${e.target.value}`, "info");
+    });
+
+    qtyInput.addEventListener('change', (e) => {
+      addLog(`✍️ [CHANGE] Jumlah tiket dikonfirmasi: ${e.target.value}`, "info");
+    });
+
+    namaInput.addEventListener('change', (e) => {
+      addLog(`✍️ [INPUT] Nama Pemesan diisi: "${e.target.value}"`, "info");
+    });
+
+    emailInput.addEventListener('change', (e) => {
+      addLog(`✍️ [INPUT] Email diisi: "${e.target.value}"`, "info");
+    });
+
+    hpInput.addEventListener('change', (e) => {
+      addLog(`✍️ [INPUT] Nomor Handphone diisi: "${e.target.value}"`, "info");
+    });
+
+    payBca.addEventListener('click', () => {
+      payBca.classList.add('selected');
+      payGopay.classList.remove('selected');
+      addLog("🖱️ [CLICK] Metode Pembayaran 'BCA Virtual Account' dipilih.", "click");
+    });
+
+    payGopay.addEventListener('click', () => {
+      payGopay.classList.add('selected');
+      payBca.classList.remove('selected');
+      addLog("🖱️ [CLICK] Metode Pembayaran 'GoPay' dipilih.", "click");
+    });
+
+    btnProceed.addEventListener('click', () => {
+      addLog("🖱️ [CLICK] Tombol 'Bayar Sekarang' diklik.", "click");
+      addLog("🎉 [SUCCESS] Seluruh alur checkout telah diselesaikan otomatis oleh Bot!", "success");
+
+      setTimeout(() => {
+        successModal.style.display = 'flex';
+      }, 500);
+    });
+
+    clearLogBtn.addEventListener('click', () => {
+      logContainer.innerHTML = '';
+      addLog("🗑️ Log dibersihkan.", "info");
+    });
+
+    const runBotBtn = document.getElementById('run-bot-simulation-btn');
+    runBotBtn.addEventListener('click', () => {
+      // Mock chrome API
+      window.chrome = {
+        runtime: {
+          sendMessage: (msg, callback) => {
+            console.log("[MOCK chrome.runtime.sendMessage]", msg);
+            if (callback && msg.action === 'getTabId') {
+              callback({ tabId: 1 });
+            }
+          },
+          onMessage: {
+            addListener: (listener) => {
+              // Automatically trigger start after 500ms
+              setTimeout(() => {
+                listener({ action: 'start' }, {}, () => {});
+              }, 500);
+            }
+          }
+        },
+        storage: {
+          local: {
+            set: (data) => console.log("[MOCK chrome.storage.local.set]", data),
+            get: (keys, callback) => callback({})
+          }
+        }
+      };
+
+      // Load config.js and content.js dynamically
+      addLog("🤖 [BOT] Memulai simulasi Extension Bot...", "info");
+      const s1 = document.createElement('script');
+      s1.src = '/extension-test/config.js';
+      s1.onload = () => {
+        addLog("🤖 [BOT] config.js dimuat.", "info");
+        const s2 = document.createElement('script');
+        s2.src = '/extension-test/content.js';
+        s2.onload = () => {
+          addLog("🤖 [BOT] content.js dimuat dan bot aktif.", "info");
+        };
+        document.body.appendChild(s2);
+      };
+      document.body.appendChild(s1);
+      
+      runBotBtn.disabled = true;
+      runBotBtn.innerText = 'Bot Berjalan...';
+      runBotBtn.style.opacity = '0.6';
+    });
+  </script>
+</body>
+
+</html>
